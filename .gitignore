@@ -1,0 +1,20 @@
+# SAS/C build artifacts
+*.o
+*.lnk
+*.map
+*.gst
+*.info
+
+# Linked binaries
+amiga/bash
+!amiga/*.c
+
+# SAS/C installation (symlink target)
+sasc658/
+
+# macOS
+.DS_Store
+
+# Temp files
+*.tmp
+*~
