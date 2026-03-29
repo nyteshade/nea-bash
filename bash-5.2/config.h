@@ -543,6 +543,10 @@ typedef unsigned int socklen_t;
 #define AMIGA 1
 #define __amigaos__ 1
 
+/* Define _POSIX_VERSION so posixwait.h uses 'int' for WAIT type
+   instead of 'union wait'. We provide our own W* macros below. */
+#define _POSIX_VERSION 199009L
+
 /* Tell bash we handle wait status differently */
 /* On AmigaOS, SystemTags() returns the exit code directly */
 #define WEXITSTATUS(s)  ((s) & 0xFF)
