@@ -35,14 +35,11 @@ static const char amiga_ver[] = "$VER: amiga_compat 0.1 (29.3.2026)";
    amiga_compat.h, because that header #defines function names to
    amiga_* prefixes which would conflict with our definitions here. */
 
-/* Forward declare types from our shim headers */
-/* From config.h: pid_t, uid_t, gid_t, mode_t, ssize_t */
-/* From amiga_compat.h: amiga_sigset_t */
-typedef unsigned long amiga_sigset_t;
+/* Types from config.h: pid_t, uid_t, gid_t, mode_t, ssize_t, sigset_t */
 
 struct sigaction {
     void (*sa_handler)(int);
-    amiga_sigset_t sa_mask;
+    sigset_t sa_mask;
     int sa_flags;
 };
 
@@ -282,19 +279,19 @@ int amiga_sigaction(int sig, const struct sigaction *act,
     return 0;
 }
 
-int amiga_sigemptyset(amiga_sigset_t *set)
+int amiga_sigemptyset(sigset_t *set)
 {
     *set = 0;
     return 0;
 }
 
-int amiga_sigfillset(amiga_sigset_t *set)
+int amiga_sigfillset(sigset_t *set)
 {
     *set = ~0UL;
     return 0;
 }
 
-int amiga_sigaddset(amiga_sigset_t *set, int sig)
+int amiga_sigaddset(sigset_t *set, int sig)
 {
     if (sig < 0 || sig >= 20) {
         errno = EINVAL;
@@ -304,7 +301,7 @@ int amiga_sigaddset(amiga_sigset_t *set, int sig)
     return 0;
 }
 
-int amiga_sigdelset(amiga_sigset_t *set, int sig)
+int amiga_sigdelset(sigset_t *set, int sig)
 {
     if (sig < 0 || sig >= 20) {
         errno = EINVAL;
@@ -314,7 +311,7 @@ int amiga_sigdelset(amiga_sigset_t *set, int sig)
     return 0;
 }
 
-int amiga_sigismember(const amiga_sigset_t *set, int sig)
+int amiga_sigismember(const sigset_t *set, int sig)
 {
     if (sig < 0 || sig >= 20) {
         errno = EINVAL;
@@ -323,8 +320,8 @@ int amiga_sigismember(const amiga_sigset_t *set, int sig)
     return (*set & (1UL << sig)) ? 1 : 0;
 }
 
-int amiga_sigprocmask(int how, const amiga_sigset_t *set,
-                      amiga_sigset_t *oset)
+int amiga_sigprocmask(int how, const sigset_t *set,
+                      sigset_t *oset)
 {
     if (oset)
         *oset = sig_blocked;
@@ -606,4 +603,41 @@ int amiga_tcsetattr(int fd, int action, const struct termios *t)
 unsigned int amiga_cfgetospeed(const struct termios *t)
 {
     return 9600;
+}
+
+/* ================================================================== */
+/* System info stubs                                                   */
+/* ================================================================== */
+
+char *amiga_ttyname(int fd)
+{
+    static char tty_name[] = "CON:";
+    if (isatty(fd))
+        return tty_name;
+    return NULL;
+}
+
+int amiga_uname(struct utsname *buf)
+{
+    if (!buf) {
+        errno = EFAULT;
+        return -1;
+    }
+    strcpy(buf->sysname, "AmigaOS");
+    strcpy(buf->nodename, "amiga");
+    strcpy(buf->release, "3.2.3");
+    strcpy(buf->version, "3.2.3");
+    strcpy(buf->machine, "m68k");
+    return 0;
+}
+
+int amiga_gethostname(char *name, int len)
+{
+    if (!name || len == 0) {
+        errno = EINVAL;
+        return -1;
+    }
+    strncpy(name, "amiga", len);
+    name[len - 1] = '\0';
+    return 0;
 }

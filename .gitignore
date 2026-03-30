@@ -9,8 +9,12 @@
 amiga/bash
 !amiga/*.c
 
-# SAS/C installation (symlink target)
+# SAS/C installation (symlink)
+sasc658
 sasc658/
+
+# Reference PDFs
+*.pdf
 
 # macOS
 .DS_Store

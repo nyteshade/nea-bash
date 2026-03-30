@@ -28,6 +28,7 @@
 #define ARRAY_VARS 1
 #define DPAREN_ARITHMETIC 1
 #define EXTENDED_GLOB 1
+#define EXTGLOB_DEFAULT 1
 #define COND_COMMAND 1
 #define ARITH_FOR_COMMAND 1
 #define PROGRAMMABLE_COMPLETION 1
@@ -149,6 +150,11 @@ typedef int ssize_t;
 typedef long intmax_t;
 typedef unsigned long uintmax_t;
 
+/* Limits for intmax_t (same as long on 68K) */
+#define INTMAX_MAX  2147483647L
+#define INTMAX_MIN  (-2147483647L - 1L)
+#define UINTMAX_MAX 4294967295UL
+
 /* uintptr_t — pointer-width unsigned int */
 typedef unsigned long uintptr_t;
 
@@ -161,6 +167,12 @@ typedef unsigned short gid_t;
 
 /* socklen_t — no sockets, but define for compilation */
 typedef unsigned int socklen_t;
+
+/* sigset_t — our POSIX signal set type */
+typedef unsigned long sigset_t;
+
+/* GETGROUPS_T — no getgroups on AmigaOS, but code references the type */
+#define GETGROUPS_T int
 
 /* #undef HAVE_MBSTATE_T */
 /* #undef HAVE_QUAD_T */
@@ -216,7 +228,7 @@ typedef unsigned int socklen_t;
 /* #undef HAVE_STRUCT_TM_TM_ZONE */
 /* #undef HAVE_TM_ZONE */
 
-/* #undef HAVE_TIMEVAL */
+#define HAVE_TIMEVAL 1  /* provided by amiga/shim/sys/time.h */
 /* #undef HAVE_STRUCT_TIMEZONE */
 
 #define WEXITSTATUS_OFFSET 0
@@ -340,7 +352,7 @@ typedef unsigned int socklen_t;
 /* #undef HAVE_GETDTABLESIZE */
 /* #undef HAVE_GETGROUPS */
 /* #undef HAVE_GETHOSTBYNAME */
-/* #undef HAVE_GETHOSTNAME */
+#define HAVE_GETHOSTNAME 1  /* provided by amiga_compat shim */
 /* #undef HAVE_GETPAGESIZE */
 /* #undef HAVE_GETPEERNAME */
 /* #undef HAVE_GETPWENT */
@@ -351,7 +363,7 @@ typedef unsigned int socklen_t;
 /* #undef HAVE_GETRUSAGE */
 /* #undef HAVE_GETSERVBYNAME */
 /* #undef HAVE_GETSERVENT */
-/* #undef HAVE_GETTIMEOFDAY */
+#define HAVE_GETTIMEOFDAY 1  /* provided by amiga_compat shim */
 /* #undef HAVE_GETWD */
 /* #undef HAVE_ICONV */
 /* #undef HAVE_IMAXDIV */
@@ -474,7 +486,7 @@ typedef unsigned int socklen_t;
 /* #undef HAVE_SYS_SELECT_H */
 /* #undef HAVE_SYS_SOCKET_H */
 /* #undef HAVE_SYS_STREAM_H */
-/* #undef HAVE_SYS_TIME_H */
+#define HAVE_SYS_TIME_H 1  /* provided by amiga/shim/sys/time.h */
 /* #undef HAVE_SYS_TIMES_H */
 /* #undef HAVE_SYS_WAIT_H */
 /* #undef HAVE_TERMCAP_H */
@@ -543,6 +555,28 @@ typedef unsigned int socklen_t;
 #define AMIGA 1
 #define __amigaos__ 1
 
+/* Tell bash sources they're building the shell (not standalone test programs) */
+#define SHELL 1
+
+/* i18n stubs — no NLS on AmigaOS but code references these */
+#ifndef LOCALEDIR
+#define LOCALEDIR "LOCALE:"
+#endif
+#ifndef PACKAGE
+#define PACKAGE "bash"
+#endif
+
+/* Missing stat mode bits */
+#ifndef S_IEXEC
+#define S_IEXEC  0100
+#endif
+#ifndef S_IREAD
+#define S_IREAD  0400
+#endif
+#ifndef S_IWRITE
+#define S_IWRITE 0200
+#endif
+
 /* Define _POSIX_VERSION so posixwait.h uses 'int' for WAIT type
    instead of 'union wait'. We provide our own W* macros below. */
 #define _POSIX_VERSION 199009L
@@ -564,5 +598,11 @@ typedef unsigned int socklen_t;
 #define DEV_NULL "NIL:"
 
 #include "config-bot.h"
+
+/* Include AmigaOS compatibility shim — provides POSIX function mappings.
+   This must come after config-bot.h so all feature macros are finalized. */
+#ifdef AMIGA
+#include "amiga_compat.h"
+#endif
 
 #endif /* _CONFIG_H_ */

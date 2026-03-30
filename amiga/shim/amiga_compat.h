@@ -4,10 +4,29 @@
 #ifndef _AMIGA_COMPAT_H_
 #define _AMIGA_COMPAT_H_
 
+/* Block devices/timer.h FIRST — it defines struct timeval with
+   tv_secs/tv_micro instead of POSIX tv_sec/tv_usec. Must be blocked
+   before any AmigaOS header can pull it in transitively. */
+#define DEVICES_TIMER_H 1
+
+/* Force-include the AmigaOS type headers and system headers NOW, so we
+   can undefine conflicting names before any bash code sees them.
+   exec/types.h defines WORD, BYTE, BOOL, TRUE, FALSE etc. which clash
+   with bash identifiers (WORD is a yacc token in y.tab.h). */
 #include <exec/types.h>
+#include <dos/dos.h>
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
+#include <signal.h>
+#include <unistd.h>
+
+/* Remove AmigaOS type names that conflict with bash identifiers */
+#undef WORD     /* exec/types.h: typedef short WORD — clashes with yacc token */
+#undef BYTE     /* exec/types.h: typedef signed char BYTE — potential clash */
+#undef BOOL     /* exec/types.h: typedef short BOOL — potential clash */
+#undef TRUE     /* We need bash's own TRUE/FALSE definitions */
+#undef FALSE
 
 /* ================================================================== */
 /* Missing string functions                                            */
@@ -125,42 +144,47 @@ extern int amiga_fcntl(int fd, int cmd, ...);
 #undef NSIG
 #define NSIG _NSIG
 
-/* sigset_t for our signal shim */
-typedef unsigned long amiga_sigset_t;
+/* sigset_t is typedef'd in config.h as unsigned long.
+   sigaction struct, sigemptyset, sigfillset, sigaddset, sigdelset,
+   sigismember are handled by bash's own sig.h when HAVE_POSIX_SIGNALS
+   is not defined. We only provide sigprocmask, sigaction, and kill. */
 
-/* sigaction structure */
+/* sigaction structure — needed for bash's trap handling */
+#ifndef _AMIGA_SIGACTION_DEFINED
+#define _AMIGA_SIGACTION_DEFINED
 struct sigaction {
     void (*sa_handler)(int);
-    amiga_sigset_t sa_mask;
+    sigset_t sa_mask;
     int sa_flags;
 };
+#endif
 
+#ifndef SA_RESTART
 #define SA_RESTART  0x01
+#endif
+#ifndef SA_NOCLDSTOP
 #define SA_NOCLDSTOP 0x02
+#endif
 
 extern int amiga_sigaction(int sig, const struct sigaction *act,
                            struct sigaction *oact);
-extern int amiga_sigemptyset(amiga_sigset_t *set);
-extern int amiga_sigfillset(amiga_sigset_t *set);
-extern int amiga_sigaddset(amiga_sigset_t *set, int sig);
-extern int amiga_sigdelset(amiga_sigset_t *set, int sig);
-extern int amiga_sigismember(const amiga_sigset_t *set, int sig);
-extern int amiga_sigprocmask(int how, const amiga_sigset_t *set,
-                             amiga_sigset_t *oset);
+extern int amiga_sigprocmask(int how, const sigset_t *set,
+                             sigset_t *oset);
 extern int amiga_kill(pid_t pid, int sig);
 
 #define sigaction   amiga_sigaction
-#define sigemptyset amiga_sigemptyset
-#define sigfillset  amiga_sigfillset
-#define sigaddset   amiga_sigaddset
-#define sigdelset   amiga_sigdelset
-#define sigismember amiga_sigismember
 #define sigprocmask amiga_sigprocmask
 #define kill        amiga_kill
 
+#ifndef SIG_BLOCK
 #define SIG_BLOCK   0
+#endif
+#ifndef SIG_UNBLOCK
 #define SIG_UNBLOCK 1
+#endif
+#ifndef SIG_SETMASK
 #define SIG_SETMASK 2
+#endif
 
 /* ================================================================== */
 /* User/group stubs (AmigaOS is single-user)                          */
@@ -264,5 +288,24 @@ extern mode_t amiga_umask(mode_t mask);
 
 /* setsid stub */
 #define setsid()        amiga_getpid()
+
+/* ttyname stub */
+extern char *amiga_ttyname(int fd);
+#define ttyname amiga_ttyname
+
+/* uname stub */
+struct utsname {
+    char sysname[32];
+    char nodename[32];
+    char release[32];
+    char version[32];
+    char machine[32];
+};
+extern int amiga_uname(struct utsname *buf);
+#define uname amiga_uname
+
+/* gethostname stub */
+extern int amiga_gethostname(char *name, int len);
+#define gethostname amiga_gethostname
 
 #endif /* _AMIGA_COMPAT_H_ */
