@@ -417,7 +417,7 @@ typedef unsigned long sigset_t;
 /* #undef HAVE_SYSLOG */
 /* #undef HAVE_TCGETATTR */
 /* #undef HAVE_TCGETPGRP */
-/* #undef HAVE_TIMES */
+#define HAVE_TIMES 1  /* provided by amiga/shim/sys/times.h */
 /* #undef HAVE_TOWLOWER */
 /* #undef HAVE_TOWUPPER */
 /* #undef HAVE_TTYNAME */
@@ -469,7 +469,7 @@ typedef unsigned long sigset_t;
 /* #undef HAVE_NDIR_H */
 /* #undef HAVE_NETDB_H */
 /* #undef HAVE_NETINET_IN_H */
-/* #undef HAVE_PWD_H */
+#define HAVE_PWD_H 1  /* provided by amiga/shim/pwd.h */
 /* #undef HAVE_REGEX_H */
 /* #undef HAVE_STDBOOL_H */
 /* #undef HAVE_STDINT_H */
@@ -487,7 +487,7 @@ typedef unsigned long sigset_t;
 /* #undef HAVE_SYS_SOCKET_H */
 /* #undef HAVE_SYS_STREAM_H */
 #define HAVE_SYS_TIME_H 1  /* provided by amiga/shim/sys/time.h */
-/* #undef HAVE_SYS_TIMES_H */
+#define HAVE_SYS_TIMES_H 1  /* provided by amiga/shim/sys/times.h */
 /* #undef HAVE_SYS_WAIT_H */
 /* #undef HAVE_TERMCAP_H */
 /* #undef HAVE_TERMIO_H */
@@ -558,6 +558,12 @@ typedef unsigned long sigset_t;
 /* Tell bash sources they're building the shell (not standalone test programs) */
 #define SHELL 1
 
+/* Machine type strings (normally set by configure) */
+#define CONF_HOSTTYPE "m68k"
+#define CONF_OSTYPE "amigaos3"
+#define CONF_MACHTYPE "m68k-amigaos"
+#define CONF_VENDOR "commodore"
+
 /* i18n stubs — no NLS on AmigaOS but code references these */
 #ifndef LOCALEDIR
 #define LOCALEDIR "LOCALE:"
@@ -575,6 +581,15 @@ typedef unsigned long sigset_t;
 #endif
 #ifndef S_IWRITE
 #define S_IWRITE 0200
+#endif
+#ifndef S_ISUID
+#define S_ISUID  04000
+#endif
+#ifndef S_ISGID
+#define S_ISGID  02000
+#endif
+#ifndef S_ISVTX
+#define S_ISVTX  01000
 #endif
 
 /* Define _POSIX_VERSION so posixwait.h uses 'int' for WAIT type

@@ -9,24 +9,15 @@
    before any AmigaOS header can pull it in transitively. */
 #define DEVICES_TIMER_H 1
 
-/* Force-include the AmigaOS type headers and system headers NOW, so we
-   can undefine conflicting names before any bash code sees them.
-   exec/types.h defines WORD, BYTE, BOOL, TRUE, FALSE etc. which clash
-   with bash identifiers (WORD is a yacc token in y.tab.h). */
-#include <exec/types.h>
-#include <dos/dos.h>
+/* Include system headers. exec/types.h will be pulled in via
+   unistd.h -> dos.h and defines WORD/BYTE/BOOL etc. as typedefs.
+   The WORD typedef conflicts with bash's y.tab.h yacc token.
+   Since typedefs can't be #undef'd, we handle this by patching
+   y.tab.h and y.tab.c to rename the WORD token. See those files. */
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
 #include <signal.h>
-#include <unistd.h>
-
-/* Remove AmigaOS type names that conflict with bash identifiers */
-#undef WORD     /* exec/types.h: typedef short WORD — clashes with yacc token */
-#undef BYTE     /* exec/types.h: typedef signed char BYTE — potential clash */
-#undef BOOL     /* exec/types.h: typedef short BOOL — potential clash */
-#undef TRUE     /* We need bash's own TRUE/FALSE definitions */
-#undef FALSE
 
 /* ================================================================== */
 /* Missing string functions                                            */

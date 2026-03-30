@@ -77,7 +77,7 @@ extern int yydebug;
     TIME = 278,                    /* TIME  */
     TIMEOPT = 279,                 /* TIMEOPT  */
     TIMEIGN = 280,                 /* TIMEIGN  */
-    WORD = 281,                    /* WORD  */
+    BASH_WORD = 281,               /* WORD (renamed to avoid AmigaOS WORD typedef) */
     ASSIGNMENT_WORD = 282,         /* ASSIGNMENT_WORD  */
     REDIR_WORD = 283,              /* REDIR_WORD  */
     NUMBER = 284,                  /* NUMBER  */
@@ -133,7 +133,7 @@ extern int yydebug;
 #define TIME 278
 #define TIMEOPT 279
 #define TIMEIGN 280
-#define WORD 281
+#define BASH_WORD 281
 #define ASSIGNMENT_WORD 282
 #define REDIR_WORD 283
 #define NUMBER 284
