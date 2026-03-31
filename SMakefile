@@ -1,0 +1,169 @@
+# SMakefile for bash 5.2 — AmigaOS 3.2.3 / SAS/C 6.58
+# Target: 68020+, cross-compiled via vamos
+
+# Compiler flags
+CC = sc
+CFLAGS = CPU=68020 DATA=FARONLY NOICONS IDLEN=80 MEMSIZE=HUGE OPT STRMER
+IFLAGS = IDIR=bash-5.2 IDIR=bash-5.2/include IDIR=bash-5.2/lib IDIR=amiga/shim
+DFLAGS = DEF=SHELL DEF=HAVE_CONFIG_H
+ALLFLAGS = $(CFLAGS) $(IFLAGS) $(DFLAGS)
+
+# Large files need CODE=FAR
+FARFLAGS = $(ALLFLAGS) CODE=FAR
+
+# Linker
+LD = slink
+LDFLAGS = NOICONS
+LIBS = lib:scnb.lib lib:amiga.lib
+STARTUP = lib:c.o
+
+# Output
+TARGET = bash
+
+# ================================================================
+# Source files
+# ================================================================
+
+# Top-level bash sources
+BASH_SRCS = \
+    bash-5.2/general.c \
+    bash-5.2/flags.c \
+    bash-5.2/error.c \
+    bash-5.2/input.c \
+    bash-5.2/list.c \
+    bash-5.2/stringlib.c \
+    bash-5.2/locale.c \
+    bash-5.2/findcmd.c \
+    bash-5.2/redir.c \
+    bash-5.2/dispose_cmd.c \
+    bash-5.2/copy_cmd.c \
+    bash-5.2/print_cmd.c \
+    bash-5.2/make_cmd.c \
+    bash-5.2/variables.c \
+    bash-5.2/expr.c \
+    bash-5.2/arrayfunc.c \
+    bash-5.2/assoc.c \
+    bash-5.2/array.c \
+    bash-5.2/trap.c \
+    bash-5.2/execute_cmd.c \
+    bash-5.2/nojobs.c \
+    bash-5.2/hashcmd.c \
+    bash-5.2/pathexp.c \
+    bash-5.2/test.c \
+    bash-5.2/alias.c \
+    bash-5.2/braces.c \
+    bash-5.2/bashhist.c \
+    bash-5.2/mailcheck.c \
+    bash-5.2/eval.c \
+    bash-5.2/shell.c \
+    bash-5.2/version.c \
+    bash-5.2/pcomplete.c \
+    bash-5.2/pcomplib.c \
+    bash-5.2/syntax.c \
+    bash-5.2/hashlib.c \
+    bash-5.2/sig.c \
+    bash-5.2/unwind_prot.c \
+    bash-5.2/xmalloc.c
+
+# Large files needing CODE=FAR
+BASH_FAR_SRCS = \
+    bash-5.2/y.tab.c \
+    bash-5.2/subst.c
+
+# lib/sh sources (bash utility library)
+LIBSH_SRCS = \
+    bash-5.2/lib/sh/clktck.c \
+    bash-5.2/lib/sh/clock.c \
+    bash-5.2/lib/sh/eaccess.c \
+    bash-5.2/lib/sh/fmtulong.c \
+    bash-5.2/lib/sh/fmtullong.c \
+    bash-5.2/lib/sh/fnxform.c \
+    bash-5.2/lib/sh/getcwd.c \
+    bash-5.2/lib/sh/input_avail.c \
+    bash-5.2/lib/sh/itos.c \
+    bash-5.2/lib/sh/mailstat.c \
+    bash-5.2/lib/sh/makepath.c \
+    bash-5.2/lib/sh/mbscasecmp.c \
+    bash-5.2/lib/sh/mbschr.c \
+    bash-5.2/lib/sh/mbscmp.c \
+    bash-5.2/lib/sh/mktime.c \
+    bash-5.2/lib/sh/netconn.c \
+    bash-5.2/lib/sh/netopen.c \
+    bash-5.2/lib/sh/oslib.c \
+    bash-5.2/lib/sh/pathcanon.c \
+    bash-5.2/lib/sh/pathphys.c \
+    bash-5.2/lib/sh/rename.c \
+    bash-5.2/lib/sh/setlinebuf.c \
+    bash-5.2/lib/sh/shmatch.c \
+    bash-5.2/lib/sh/shmbchar.c \
+    bash-5.2/lib/sh/shquote.c \
+    bash-5.2/lib/sh/snprintf.c \
+    bash-5.2/lib/sh/spell.c \
+    bash-5.2/lib/sh/stringlist.c \
+    bash-5.2/lib/sh/stringvec.c \
+    bash-5.2/lib/sh/strnlen.c \
+    bash-5.2/lib/sh/strtrans.c \
+    bash-5.2/lib/sh/tmpfile.c \
+    bash-5.2/lib/sh/uconvert.c \
+    bash-5.2/lib/sh/unicode.c \
+    bash-5.2/lib/sh/utf8.c \
+    bash-5.2/lib/sh/vprint.c \
+    bash-5.2/lib/sh/winsize.c \
+    bash-5.2/lib/sh/zcatfd.c \
+    bash-5.2/lib/sh/zmapfd.c \
+    bash-5.2/lib/sh/zread.c \
+    bash-5.2/lib/sh/zwrite.c
+
+# lib/glob sources
+LIBGLOB_SRCS = \
+    bash-5.2/lib/glob/glob.c \
+    bash-5.2/lib/glob/gmisc.c \
+    bash-5.2/lib/glob/smatch.c \
+    bash-5.2/lib/glob/strmatch.c \
+    bash-5.2/lib/glob/xmbsrtowcs.c
+
+# lib/tilde sources
+LIBTILDE_SRCS = \
+    bash-5.2/lib/tilde/tilde.c
+
+# lib/malloc sources (not used if DISABLE_MALLOC_WRAPPERS)
+# LIBMALLOC_SRCS = bash-5.2/lib/malloc/malloc.c
+
+# Amiga POSIX shim
+SHIM_SRCS = \
+    amiga/shim/amiga_compat.c
+
+# ================================================================
+# Object file lists (replace .c with .o)
+# ================================================================
+
+# Note: SAS/C places .o files next to the .c files
+
+# ================================================================
+# Build rules
+# ================================================================
+
+all: $(TARGET)
+
+# Default rule for normal .c -> .o
+.c.o:
+    $(CC) $< $(ALLFLAGS)
+
+# Special rules for files needing CODE=FAR
+bash-5.2/y.tab.o: bash-5.2/y.tab.c
+    $(CC) bash-5.2/y.tab.c $(FARFLAGS)
+
+bash-5.2/subst.o: bash-5.2/subst.c
+    $(CC) bash-5.2/subst.c $(FARFLAGS)
+
+# Shim needs extra AmigaOS include paths
+amiga/shim/amiga_compat.o: amiga/shim/amiga_compat.c
+    $(CC) amiga/shim/amiga_compat.c $(ALLFLAGS)
+
+clean:
+    -delete bash-5.2/\#?.o
+    -delete bash-5.2/lib/sh/\#?.o
+    -delete bash-5.2/lib/glob/\#?.o
+    -delete bash-5.2/lib/tilde/\#?.o
+    -delete amiga/shim/\#?.o
+    -delete $(TARGET)

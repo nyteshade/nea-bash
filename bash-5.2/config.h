@@ -252,7 +252,7 @@ typedef unsigned long sigset_t;
 /* #undef HAVE_DECL_CONFSTR */
 
 #define HAVE_DECL_PRINTF 1
-/* #undef HAVE_DECL_SBRK */
+#define HAVE_DECL_SBRK 1  /* sbrk declared in SAS/C stdlib.h */
 #define HAVE_DECL_STRCPY 1
 /* #undef HAVE_DECL_STRSIGNAL */
 /* #undef HAVE_DECL_STRTOLD */
