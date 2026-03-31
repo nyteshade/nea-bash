@@ -23,6 +23,10 @@ struct timezone {
     int tz_dsttime;
 };
 
+#ifndef USEC_PER_SEC
+#define USEC_PER_SEC 1000000L
+#endif
+
 extern int amiga_gettimeofday(struct timeval *tv, struct timezone *tz);
 #define gettimeofday amiga_gettimeofday
 

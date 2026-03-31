@@ -18,6 +18,12 @@
 #include <string.h>
 #include <errno.h>
 #include <signal.h>
+#include <time.h>
+
+/* Include our POSIX timeval definition — DEVICES_TIMER_H is blocked above,
+   so AmigaOS's struct timeval (tv_secs/tv_micro) won't be available.
+   We provide the POSIX version (tv_sec/tv_usec) via our sys/time.h shim. */
+#include <sys/time.h>
 
 /* ================================================================== */
 /* Missing string functions                                            */
@@ -30,6 +36,10 @@
 #ifndef strncasecmp
 #define strncasecmp strnicmp
 #endif
+
+/* intmax_t == long on 68K, so strtoimax/strtoumax map to strtol/strtoul */
+#define strtoimax(s,e,b) strtol(s,e,b)
+#define strtoumax(s,e,b) strtoul(s,e,b)
 
 /* Provide strnlen if not available */
 extern size_t amiga_strnlen(const char *s, size_t maxlen);

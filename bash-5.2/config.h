@@ -6,6 +6,11 @@
 #ifndef _CONFIG_H_
 #define _CONFIG_H_
 
+/* Ensure HAVE_CONFIG_H is defined as 1 for #if tests */
+#ifndef HAVE_CONFIG_H
+#define HAVE_CONFIG_H 1
+#endif
+
 /* ================================================================== */
 /* Feature settings                                                    */
 /* ================================================================== */
@@ -122,7 +127,10 @@
 /* ================================================================== */
 
 /* Types provided by SAS/C headers */
-/* off_t — defined in stat.h as long */
+/* off_t — defined in stat.h as long, but not always included.
+   Ensure it's always available. */
+#include <stat.h>
+
 /* mode_t — NOT provided, define it */
 typedef unsigned short mode_t;
 
@@ -408,10 +416,10 @@ typedef unsigned long sigset_t;
 /* #undef HAVE_STRCASESTR */
 /* #undef HAVE_STRCHRNUL */
 #define HAVE_STRNLEN 1     /* we'll provide in shim */
-/* #undef HAVE_STRTOIMAX */
+#define HAVE_STRTOIMAX 1  /* intmax_t == long, so strtoimax == strtol */
 /* #undef HAVE_STRTOLL */
 /* #undef HAVE_STRTOULL */
-/* #undef HAVE_STRTOUMAX */
+#define HAVE_STRTOUMAX 1  /* uintmax_t == unsigned long, so strtoumax == strtoul */
 /* #undef HAVE_STRSIGNAL */
 /* #undef HAVE_SYSCONF */
 /* #undef HAVE_SYSLOG */
