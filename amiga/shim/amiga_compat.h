@@ -169,12 +169,10 @@ struct sigaction {
 
 extern int amiga_sigaction(int sig, const struct sigaction *act,
                            struct sigaction *oact);
-extern int amiga_sigprocmask(int how, const sigset_t *set,
-                             sigset_t *oset);
 extern int amiga_kill(pid_t pid, int sig);
 
 #define sigaction   amiga_sigaction
-#define sigprocmask amiga_sigprocmask
+/* sigprocmask is provided by bash's sig.c (calls sigblock/sigsetmask) */
 #define kill        amiga_kill
 
 #ifndef SIG_BLOCK

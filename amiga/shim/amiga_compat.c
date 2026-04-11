@@ -62,20 +62,9 @@ struct group {
     char  **gr_mem;
 };
 
-/* Prevent devices/timer.h from being included — it defines a conflicting
-   struct timeval with tv_secs/tv_micro instead of POSIX tv_sec/tv_usec */
-#define DEVICES_TIMER_H 1
-
-/* POSIX-style timeval */
-struct timeval {
-    long tv_sec;
-    long tv_usec;
-};
-
-struct timezone {
-    int tz_minuteswest;
-    int tz_dsttime;
-};
+/* struct timeval and struct timezone are now provided by amiga_compat.h
+   via our sys/time.h shim (included from config.h). DEVICES_TIMER_H
+   is also blocked there. */
 
 /* Missing errno values */
 #ifndef ENOSYS
