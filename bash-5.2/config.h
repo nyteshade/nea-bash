@@ -567,6 +567,9 @@ typedef unsigned long sigset_t;
 /* Tell bash sources they're building the shell (not standalone test programs) */
 #define SHELL 1
 
+/* SAS/C doesn't pass a third argument (env) to main() */
+#define NO_MAIN_ENV_ARG 1
+
 /* Machine type strings (normally set by configure) */
 #define CONF_HOSTTYPE "m68k"
 #define CONF_OSTYPE "amigaos3"

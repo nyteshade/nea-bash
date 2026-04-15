@@ -383,7 +383,11 @@ main (argc, argv, env)
   char **env;
 
   env = environ;
-#endif /* __OPENNT */
+#elif defined (NO_MAIN_ENV_ARG)
+  char **env;
+
+  env = environ;
+#endif
 
   USE_VAR(argc);
   USE_VAR(argv);
@@ -394,18 +398,33 @@ main (argc, argv, env)
   USE_VAR(saverst);
 #endif
 
+#ifdef AMIGA
+  /* Debug: trace startup */
+  fprintf(stderr, "bash: starting (argc=%d)\n", argc);
+#endif
+
   /* Catch early SIGINTs. */
   code = setjmp_nosigs (top_level);
   if (code)
     exit (2);
 
+#ifdef AMIGA
+  fprintf(stderr, "bash: past setjmp\n");
+#endif
+
   xtrace_init ();
+
+#ifdef AMIGA
+  fprintf(stderr, "bash: past xtrace_init\n");
+#endif
 
 #if defined (USING_BASH_MALLOC) && defined (DEBUG) && !defined (DISABLE_MALLOC_WRAPPERS)
   malloc_set_register (1);	/* XXX - change to 1 for malloc debugging */
 #endif
 
+#if !defined (AMIGA)
   check_dev_tty ();
+#endif
 
 #ifdef __CYGWIN__
   _cygwin32_check_tmp ();
