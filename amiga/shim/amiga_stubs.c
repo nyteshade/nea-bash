@@ -167,10 +167,11 @@ int sigsetmask(int mask) { return 0; }
 /* Misc stubs                                                          */
 /* ================================================================== */
 
-/* environ — SAS/C doesn't provide this as a global.
-   We provide a minimal one. */
-static char *empty_env[] = { (char *)0 };
-char **environ = empty_env;
+/* environ — SAS/C's __getenv uses the AmigaOS ENV: handler.
+   Bash expects a char** environ array. We provide a minimal
+   empty one that bash will populate via make_env_array_from_var_list. */
+char *amiga_empty_env[] = { (char *)0 };
+char **environ = amiga_empty_env;
 
 /* alloca — C implementation for SAS/C (stack-based) */
 /* SAS/C has no alloca; we use malloc as a rough substitute.
